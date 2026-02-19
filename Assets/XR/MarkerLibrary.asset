@@ -23,9 +23,9 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 7607900610292573567
       m_GuidHigh: 8628488265813023435
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
-    m_Name: Background
+    m_Size: {x: 0.05, y: 0.05}
+    m_SpecifySize: 1
+    m_Name: Switch 1
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
       m_GuidLow: 5479870573663386073
@@ -33,8 +33,8 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 6788066619675828084
       m_GuidHigh: 8802312673023440442
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
+    m_Size: {x: 0.05, y: 0.05}
+    m_SpecifySize: 1
     m_Name: Switch 2
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
@@ -43,8 +43,8 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 6855637362488999068
       m_GuidHigh: 9158053186384147739
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
+    m_Size: {x: 0.05, y: 0.05}
+    m_SpecifySize: 1
     m_Name: Switch 3
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
@@ -53,8 +53,8 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 2595236523379915018
       m_GuidHigh: 7851058515221000089
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
+    m_Size: {x: 0.05, y: 0.05}
+    m_SpecifySize: 1
     m_Name: Switch 4
     m_Texture: {fileID: 0}
   - m_SerializedGuid:
@@ -63,7 +63,7 @@ MonoBehaviour:
     m_SerializedTextureGuid:
       m_GuidLow: 12967206468589902168
       m_GuidHigh: 2308390026619567370
-    m_Size: {x: 0, y: 0}
-    m_SpecifySize: 0
+    m_Size: {x: 0.05, y: 0.05}
+    m_SpecifySize: 1
     m_Name: Switch 5
     m_Texture: {fileID: 0}
