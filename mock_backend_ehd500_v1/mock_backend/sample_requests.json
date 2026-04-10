@@ -1,0 +1,14 @@
+{
+  "successful_request": {
+    "switchId": "SW01",
+    "portNumber": "3"
+  },
+  "port_not_found_request": {
+    "switchId": "SW01",
+    "portNumber": "9"
+  },
+  "switch_not_found_request": {
+    "switchId": "SW99",
+    "portNumber": "1"
+  }
+}

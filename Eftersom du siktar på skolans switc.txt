@@ -1,0 +1,53 @@
+Eftersom du siktar på skolans switchar (som ofta är av samma modell, t.ex. Cisco Catalyst eller HP/Aruba) och rör dig på kandidatnivå, så är det absolut smartaste draget att bygga en "Digital Twin Template".
+
+Här är en konkret plan för hur du identifierar porten tekniskt i Unity utan att det blir för avancerat:
+
+1. Skapa en "Port-Grid" (Din osynliga karta)
+Istället för att försöka "se" porten med AI, mäter du upp en switch med en linjal.
+
+Steg A: Mät avståndet från mitten av din QR-kod till mitten av Port 1.
+
+Steg B: Mät avståndet (pitchen) mellan Port 1 och Port 2 (ofta runt 1.5–2 cm).
+
+Steg C: I Unity skapar du ett tomt GameObject som du kallar "Switch_Template". Under detta objekt skapar du små Cube eller Sphere som fungerar som "triggers" (colliders) för varje port.
+
+2. Raycasting: Den "röda punkten"
+Din röda punkt i appen är sannolikt en Raycast som skjuts från kamerans centrum ut i 3D-rymden.
+
+När din Raycast träffar en av dessa osynliga boxar (t.ex. den som heter "Port_12"), sparar du det namnet i en variabel.
+
+Kandidat-tips: För att göra det snyggt, låt den röda punkten "snappa" till mitten av porten när man är nära, så det ser proffsigt ut trots att handen darrar lite.
+
+3. Logiken: "Är porten UP?"
+Du nämnde att en port som inte är kopplad troligen är "ner". Detta är en perfekt funktion att visa i AR!
+
+Flödet blir så här:
+
+QR-skanning: Appen identifierar switchens ID (t.ex. SW-01).
+
+Mapping: Unity placerar din "Port-Grid" exakt över den fysiska switchen utifrån QR-kodens position.
+
+Peka: Du riktar röda punkten mot en kabel som sitter i.
+
+Träff: Raycast träffar Port_5.
+
+Backend-fråga: Appen skickar: GET /status?switch=SW-01&port=5.
+
+Visualisering: Om backend svarar att porten är "UP", ritar du ut en grön aura eller textruta runt kabeln i AR.
+
+4. Varför detta fungerar bra för ett examensarbete:
+Precision: Det löser problemet med att kablar täcker portarna. Du pekar på ytan där kabeln går in, och appen "vet" vilken port som finns bakom eftersom koordinaterna är fasta i förhållande till QR-koden.
+
+Skalbarhet: Om skolan har olika switchar kan du enkelt skapa två olika "Templates" i Unity. När QR-koden skannas kollar appen i en databas: "Jaha, det här är en Cisco 2960, ladda 24-portars-griden!".
+
+Enkel arkitektur för din backend:
+För att få det att fungera på riktigt behöver du ett sätt att prata med switchen. Det enklaste på denna nivå är:
+
+Python (Flask/FastAPI): Ett litet script som körs på en dator i samma nätverk som switcharna.
+
+SNMP-bibliotek (t.ex. PySNMP): Scriptet frågar switchen om status.
+
+Unity (UnityWebRequest): Appen skickar HTTP-anrop till ditt Python-script.
+
+Mitt råd för nästa steg:
+Börja med att mäta upp en av skolans switchar. Skapa en enkel 3D-modell i Unity som består av 24 små kuber i två rader. Testa om du kan få dessa kuber att hamna "ovanpå" de riktiga portarna när du skannat din QR-kod. Om de hamnar rätt, har du löst den svåraste biten!
