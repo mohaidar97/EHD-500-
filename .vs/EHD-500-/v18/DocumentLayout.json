@@ -3,8 +3,16 @@
   "WorkspaceRootPath": "E:\\ex-job\\EHD-500-\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|e:\\ex-job\\ehd-500-\\assets\\xr\\trackedimageoverlay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|solutionrelative:assets\\xr\\trackedimageoverlay.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:2:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|e:\\ex-job\\ehd-500-\\assets\\xr\\portbackendbridge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:2:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|solutionrelative:assets\\xr\\portbackendbridge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:1:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|e:\\ex-job\\ehd-500-\\assets\\xr\\portbackendbridge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:1:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|solutionrelative:assets\\xr\\portbackendbridge.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|E:\\ex-job\\EHD-500-\\Assets\\XR\\PortRaycaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{4A7BA04F-231F-8CED-E563-34913D767CF5}|Assembly-CSharp.csproj|solutionrelative:Assets\\XR\\PortRaycaster.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     }
   ],
   "DocumentGroupContainers": [
@@ -19,15 +27,40 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "TrackedImageOverlay.cs",
-              "DocumentMoniker": "E:\\ex-job\\EHD-500-\\Assets\\XR\\TrackedImageOverlay.cs",
-              "RelativeDocumentMoniker": "Assets\\XR\\TrackedImageOverlay.cs",
-              "ToolTip": "E:\\ex-job\\EHD-500-\\Assets\\XR\\TrackedImageOverlay.cs",
-              "RelativeToolTip": "Assets\\XR\\TrackedImageOverlay.cs",
-              "ViewState": "AgIAABEAAAAAAAAAAAA0wAAAAAAAAAAAAAAAAA==",
+              "Title": "PortBackendBridge.cs",
+              "DocumentMoniker": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortBackendBridge.cs",
+              "RelativeDocumentMoniker": "Assets\\XR\\PortBackendBridge.cs",
+              "ToolTip": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortBackendBridge.cs",
+              "RelativeToolTip": "Assets\\XR\\PortBackendBridge.cs",
+              "ViewState": "AgIAAM4AAAAAAAAAAAAAANgAAAAwAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-02-18T02:28:53.376Z",
+              "WhenOpened": "2026-04-09T20:30:40.815Z",
               "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "Assets\\XR\\PortBackendBridge.cs",
+              "DocumentMoniker": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortBackendBridge.cs",
+              "RelativeDocumentMoniker": "Assets\\XR\\PortBackendBridge.cs",
+              "ToolTip": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortBackendBridge.cs",
+              "RelativeToolTip": "Assets\\XR\\PortBackendBridge.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-14T21:21:13.852Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "PortRaycaster.cs",
+              "DocumentMoniker": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortRaycaster.cs",
+              "RelativeDocumentMoniker": "Assets\\XR\\PortRaycaster.cs",
+              "ToolTip": "E:\\ex-job\\EHD-500-\\Assets\\XR\\PortRaycaster.cs",
+              "RelativeToolTip": "Assets\\XR\\PortRaycaster.cs",
+              "ViewState": "AgIAACgAAAAAAAAAAAAswEcAAACtAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-04-09T20:29:40.867Z"
             }
           ]
         }

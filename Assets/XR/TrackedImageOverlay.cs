@@ -7,116 +7,212 @@ using TMPro;
 public class TrackedImageOverlay : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("Drag AR Tracked Image Manager (from XR Origin) here.")]
     public ARTrackedImageManager imageManager;
-
-    [Header("Text prefab (TextMeshPro)")]
-    [Tooltip("Prefab that contains a TextMeshPro (3D text).")]
+    public TextMeshPro textPrefab;
     public GameObject labelPrefab;
+    public PortRaycaster portRaycaster;
 
-    [Header("Placement")]
-    [Tooltip("Offset (meters) from the tracked image center.")]
-    public Vector3 localOffset = new Vector3(0f, 0.05f, 0f);
+    [Header("Template Placement")]
+    public GameObject switchTemplateRoot;
+    public Vector3 templateLocalOffset = Vector3.zero;
+    public Vector3 templateLocalEulerOffset = Vector3.zero;
+    public bool hideTemplateWhenTrackingLost = false;
+    public bool lockTemplateAfterFirstTracking = true;
+    public bool allowSwitchToNewTrackedImage = true;
+    public bool faceCameraOnPlacement = true;
 
-    [System.Serializable]
-    public struct ImageText
+    [Header("Label Placement")]
+    public Vector3 localOffset = new Vector3(0f, 0.01f, 0f);
+
+    [Header("Texts")]
+    public List<string> texts = new List<string>();
+
+    private readonly Dictionary<string, GameObject> spawnedLabels = new Dictionary<string, GameObject>();
+
+    private ARTrackedImage currentAnchor;
+    private Transform runtimeTemplateAnchor;
+    private bool templatePlaced = false;
+    private string currentTrackedImageName = null;
+
+    private void OnEnable()
     {
-        [Tooltip("Must match EXACTLY the name in the XR Reference Image Library (e.g., 'Switch 1').")]
-        public string imageName;
-
-        [TextArea]
-        public string text;
+        if (imageManager != null)
+            imageManager.trackedImagesChanged += OnTrackedImagesChanged;
     }
 
-    public List<ImageText> texts = new List<ImageText>();
-
-    private Dictionary<string, string> nameToText = new Dictionary<string, string>();
-    private Dictionary<TrackableId, GameObject> spawned = new Dictionary<TrackableId, GameObject>();
-
-    void Awake()
+    private void OnDisable()
     {
-        BuildMap();
+        if (imageManager != null)
+            imageManager.trackedImagesChanged -= OnTrackedImagesChanged;
     }
 
-    void OnEnable()
+    private void OnTrackedImagesChanged(ARTrackedImagesChangedEventArgs args)
     {
-        BuildMap();
-
-        if (imageManager == null)
+        foreach (var trackedImage in args.added)
         {
-            Debug.LogError("TrackedImageOverlay: imageManager is NULL. Assign ARTrackedImageManager in Inspector.");
+            UpdateOrCreateLabel(trackedImage);
+            UpdateTemplatePlacement(trackedImage);
+        }
+
+        foreach (var trackedImage in args.updated)
+        {
+            UpdateOrCreateLabel(trackedImage);
+            UpdateTemplatePlacement(trackedImage);
+        }
+
+        foreach (var trackedImage in args.removed)
+        {
+            string key = trackedImage.referenceImage.name;
+
+            if (spawnedLabels.ContainsKey(key))
+            {
+                Destroy(spawnedLabels[key]);
+                spawnedLabels.Remove(key);
+            }
+
+            if (currentAnchor == trackedImage)
+            {
+                currentAnchor = null;
+
+                if (switchTemplateRoot != null && hideTemplateWhenTrackingLost && !templatePlaced)
+                {
+                    switchTemplateRoot.SetActive(false);
+                }
+            }
+        }
+    }
+
+    private void UpdateOrCreateLabel(ARTrackedImage trackedImage)
+    {
+        string key = trackedImage.referenceImage.name;
+
+        if (trackedImage.trackingState != TrackingState.Tracking)
+        {
+            if (spawnedLabels.ContainsKey(key))
+                spawnedLabels[key].SetActive(false);
+
             return;
         }
 
-        imageManager.trackedImagesChanged += OnChanged;
-    }
+        GameObject label;
 
-    void OnDisable()
-    {
-        if (imageManager != null)
-            imageManager.trackedImagesChanged -= OnChanged;
-    }
-
-    void BuildMap()
-    {
-        nameToText.Clear();
-        foreach (var it in texts)
+        if (!spawnedLabels.TryGetValue(key, out label))
         {
-            if (!string.IsNullOrWhiteSpace(it.imageName))
-                nameToText[it.imageName] = it.text;
+            if (labelPrefab != null)
+            {
+                label = Instantiate(labelPrefab, trackedImage.transform);
+            }
+            else if (textPrefab != null)
+            {
+                TextMeshPro tmp = Instantiate(textPrefab, trackedImage.transform);
+                label = tmp.gameObject;
+            }
+            else
+            {
+                return;
+            }
+
+            spawnedLabels[key] = label;
+        }
+
+        label.SetActive(true);
+        label.transform.SetParent(trackedImage.transform);
+        label.transform.localPosition = localOffset;
+        label.transform.localRotation = Quaternion.identity;
+
+        TextMeshPro tmpText = label.GetComponentInChildren<TextMeshPro>();
+        if (tmpText != null)
+        {
+            tmpText.text = key;
         }
     }
 
-    void OnChanged(ARTrackedImagesChangedEventArgs args)
+    private void UpdateTemplatePlacement(ARTrackedImage trackedImage)
     {
-        foreach (var img in args.added) Upsert(img);
-        foreach (var img in args.updated) Upsert(img);
-        foreach (var img in args.removed) Remove(img);
+        if (switchTemplateRoot == null)
+            return;
+
+        if (trackedImage.trackingState != TrackingState.Tracking)
+        {
+            if (!templatePlaced && currentAnchor == trackedImage && hideTemplateWhenTrackingLost)
+            {
+                switchTemplateRoot.SetActive(false);
+            }
+
+            return;
+        }
+
+        string newTrackedImageName = trackedImage.referenceImage.name;
+        if (portRaycaster != null)
+        {
+            portRaycaster.SetCurrentSwitchId(newTrackedImageName);
+        }
+
+        bool switchingToDifferentTrackedImage =
+            templatePlaced &&
+            allowSwitchToNewTrackedImage &&
+            !string.IsNullOrEmpty(currentTrackedImageName) &&
+            currentTrackedImageName != newTrackedImageName;
+
+        currentAnchor = trackedImage;
+
+        EnsureRuntimeTemplateAnchor();
+
+        Vector3 targetWorldPosition = trackedImage.transform.TransformPoint(templateLocalOffset);
+        Quaternion targetWorldRotation;
+
+        if (faceCameraOnPlacement && Camera.main != null)
+        {
+            Vector3 toCamera = Camera.main.transform.position - targetWorldPosition;
+            toCamera.y = 0f;
+
+            if (toCamera.sqrMagnitude < 0.0001f)
+            {
+                toCamera = -Camera.main.transform.forward;
+                toCamera.y = 0f;
+            }
+
+            targetWorldRotation = Quaternion.LookRotation(toCamera.normalized, Vector3.up) * Quaternion.Euler(templateLocalEulerOffset);
+        }
+        else
+        {
+            targetWorldRotation = trackedImage.transform.rotation * Quaternion.Euler(templateLocalEulerOffset);
+        }
+
+        if (!templatePlaced || switchingToDifferentTrackedImage)
+        {
+            runtimeTemplateAnchor.SetPositionAndRotation(targetWorldPosition, targetWorldRotation);
+
+            if (switchTemplateRoot.transform.parent != runtimeTemplateAnchor)
+            {
+                switchTemplateRoot.transform.SetParent(runtimeTemplateAnchor, false);
+            }
+
+            switchTemplateRoot.transform.localPosition = Vector3.zero;
+            switchTemplateRoot.transform.localRotation = Quaternion.identity;
+            switchTemplateRoot.transform.localScale = Vector3.one;
+            switchTemplateRoot.SetActive(true);
+
+            templatePlaced = true;
+            currentTrackedImageName = newTrackedImageName;
+            return;
+        }
+
+        if (!lockTemplateAfterFirstTracking)
+        {
+            runtimeTemplateAnchor.position = Vector3.Lerp(runtimeTemplateAnchor.position, targetWorldPosition, 0.2f);
+            runtimeTemplateAnchor.rotation = Quaternion.Slerp(runtimeTemplateAnchor.rotation, targetWorldRotation, 0.2f);
+        }
+
+        switchTemplateRoot.SetActive(true);
     }
 
-    void Upsert(ARTrackedImage img)
+    private void EnsureRuntimeTemplateAnchor()
     {
-        // Show for Tracking + Limited, hide only for None
-        bool visible = img.trackingState != TrackingState.None;
+        if (runtimeTemplateAnchor != null)
+            return;
 
-        // Helpful log for debugging on device (Android Logcat)
-        Debug.Log($"IMAGE: {img.referenceImage.name} state={img.trackingState}");
-
-        if (!spawned.TryGetValue(img.trackableId, out var go) || go == null)
-        {
-            go = Instantiate(labelPrefab, img.transform);
-            go.transform.localPosition = localOffset;
-            spawned[img.trackableId] = go;
-        }
-
-        go.SetActive(visible);
-        if (!visible) return;
-
-        // Update text
-        string key = img.referenceImage.name;
-        string msg = nameToText.TryGetValue(key, out var t) ? t : $"Found: {key}";
-
-        var tmp = go.GetComponentInChildren<TextMeshPro>(true);
-        if (tmp != null)
-            tmp.text = msg;
-
-        // Billboard: always face the camera
-        // Ensure your AR Camera tag is MainCamera for Camera.main to work.
-        var cam = Camera.main;
-        if (cam != null)
-        {
-            Vector3 dir = go.transform.position - cam.transform.position;
-            if (dir.sqrMagnitude > 0.0001f)
-                go.transform.rotation = Quaternion.LookRotation(dir);
-        }
-    }
-
-    void Remove(ARTrackedImage img)
-    {
-        if (spawned.TryGetValue(img.trackableId, out var go) && go != null)
-        {
-            Destroy(go);
-        }
-        spawned.Remove(img.trackableId);
+        GameObject anchorObject = new GameObject("TrackedTemplateAnchor_Runtime");
+        runtimeTemplateAnchor = anchorObject.transform;
     }
 }
